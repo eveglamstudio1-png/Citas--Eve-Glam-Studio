@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Citas - Eve Glam Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --glam-primary: #d4a574;
+            --glam-secondary: #8b6f47;
+            --glam-dark: #3a3a3a;
+            --glam-light: #f5f1ed;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--glam-light) 0%, #e8dcc8 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--glam-dark);
+        }
+        
+        .btn-glam {
+            background-color: var(--glam-primary);
+            color: white;
+            font-weight: 600;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-glam:hover {
+            background-color: var(--glam-secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 165, 116, 0.3);
+        }
+        
+        .btn-glam:active {
+            transform: translateY(0);
+        }
+        
+        .glam-card {
+            background: white;
+            border: 2px solid var(--glam-primary);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(58, 58, 58, 0.1);
+        }
+        
+        .glam-header {
+            color: var(--glam-primary);
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .glam-input {
+            border: 1.5px solid var(--glam-primary);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .glam-input:focus {
+            outline: none;
+            border-color: var(--glam-secondary);
+            box-shadow: 0 0 0 3px rgba(212, 165, 116, 0.1);
+        }
+        
+        .bg-glam-primary {
+            background-color: var(--glam-primary);
+        }
+        
+        .text-glam-primary {
+            color: var(--glam-primary);
+        }
+        
+        .border-glam-primary {
+            border-color: var(--glam-primary);
+        }
+        
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+        
+        .w-full {
+            width: 100%;
+        }
+        
+        .container-responsive {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-responsive">
+        <!-- Header -->
+        <div class="glam-header">✨ Eve Glam Studio - Gestor de Citas ✨</div>
+        
+        <!-- Formulario de Registro -->
+        <div class="glam-card mb-4">
+            <h2 class="text-glam-primary font-bold text-xl mb-4">📝 Registrar Nueva Cita</h2>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-semibold mb-2">Nombre del Cliente</label>
+                <input type="text" id="nombre" placeholder="Ej: María García" class="glam-input w-full">
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-2">Fecha</label>
+                    <input type="date" id="fecha" class="glam-input w-full">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-2">Hora</label>
+                    <input type="time" id="hora" class="glam-input w-full">
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-semibold mb-2">Servicio</label>
+                <input type="text" id="servicio" placeholder="Ej: Manicura + Pedicura" class="glam-input w-full">
+            </div>
+            
+            <div class="grid grid-cols-3 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-2">Total ($)</label>
+                    <input type="number" id="total" placeholder="0.00" class="glam-input w-full" step="0.01" min="0">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-2">Anticipo ($)</label>
+                    <input type="number" id="anticipo" placeholder="0.00" class="glam-input w-full" step="0.01" min="0">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-2">Próxima Cita</label>
+                    <input type="date" id="proxima" class="glam-input w-full">
+                </div>
+            </div>
+            
+            <button id="guardarCita" class="btn-glam w-full">💾 Guardar Cita</button>
+        </div>
+        
+        <!-- Botón Ver Todas las Citas -->
+        <button id="verTodasCitas" class="btn-glam mb-4 w-full">📋 Ver todas las citas guardadas</button>
+        
+        <!-- Contenedor de Citas -->
+        <div class="glam-card">
+            <h2 class="text-glam-primary font-bold text-xl mb-4">📊 Citas Registradas</h2>
+            <div id="listaCitas" class="space-y-3">
+                <p class="text-gray-500 italic">Haz clic en "Ver todas las citas guardadas" para visualizar.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Calcular saldo automáticamente
+        document.getElementById('total').addEventListener('change', calcularSaldo);
+        document.getElementById('anticipo').addEventListener('change', calcularSaldo);
+
+        function calcularSaldo() {
+            const total = parseFloat(document.getElementById('total').value) || 0;
+            const anticipo = parseFloat(document.getElementById('anticipo').value) || 0;
+            const saldo = total - anticipo;
+            return saldo >= 0 ? saldo.toFixed(2) : '0.00';
+        }
+
+        // Guardar cita
+        document.getElementById('guardarCita').addEventListener('click', function() {
+            const nombre = document.getElementById('nombre').value.trim();
+            const fecha = document.getElementById('fecha').value;
+            const hora = document.getElementById('hora').value;
+            const servicio = document.getElementById('servicio').value.trim();
+            const total = parseFloat(document.getElementById('total').value) || 0;
+            const anticipo = parseFloat(document.getElementById('anticipo').value) || 0;
+            const proxima = document.getElementById('proxima').value;
+            const saldo = calcularSaldo();
+
+            if (!nombre || !fecha || !hora) {
+                alert('⚠️ Por favor, completa los campos: Nombre, Fecha y Hora');
+                return;
+            }
+
+            const cita = {
+                fecha,
+                hora,
+                servicio,
+                total: total.toFixed(2),
+                anticipo: anticipo.toFixed(2),
+                saldo,
+                proxima
+            };
+
+            let citas = JSON.parse(localStorage.getItem('eveglam_citas')) || {};
+            if (!citas[nombre]) {
+                citas[nombre] = [];
+            }
+            citas[nombre].push(cita);
+            localStorage.setItem('eveglam_citas', JSON.stringify(citas));
+
+            // Limpiar formulario
+            document.getElementById('nombre').value = '';
+            document.getElementById('fecha').value = '';
+            document.getElementById('hora').value = '';
+            document.getElementById('servicio').value = '';
+            document.getElementById('total').value = '';
+            document.getElementById('anticipo').value = '';
+            document.getElementById('proxima').value = '';
+
+            alert('✅ ¡Cita guardada exitosamente!');
+            mostrarTodasCitas();
+        });
+
+        // Mostrar todas las citas
+        function mostrarTodasCitas() {
+            const contenedor = document.getElementById('listaCitas');
+            const citas = JSON.parse(localStorage.getItem('eveglam_citas')) || {};
+            const todas = [];
+
+            Object.keys(citas).forEach(nombre => {
+                citas[nombre].forEach(cita => {
+                    todas.unshift({ nombre, ...cita });
+                });
+            });
+
+            if (todas.length === 0) {
+                contenedor.innerHTML = "<p class='text-gray-500 italic'>No hay citas registradas aún.</p>";
+                return;
+            }
+
+            contenedor.innerHTML = todas.map((c, index) => `
+                <div class="border-b border-glam-primary/30 py-3 mb-2 rounded bg-white/60 p-3">
+                    <strong class="text-glam-primary">👤 ${c.nombre}</strong><br>
+                    <small class="text-gray-600">📅 ${c.fecha || '-'} ⏰ ${c.hora || '-'}</small><br>
+                    <small class="text-gray-700">💅 ${c.servicio || 'Sin especificar'}</small><br>
+                    <small class="text-gray-700">💲 Total: $${c.total || '0.00'} | Anticipo: $${c.anticipo || '0.00'} | Saldo: <strong>$${c.saldo || '0.00'}</strong></small><br>
+                    <small class="text-gray-600">📌 Próxima: ${c.proxima || 'No definida'}</small>
+                    <div class="mt-2">
+                        <button onclick="eliminarCita('${c.nombre}', ${index})" class="btn-glam text-sm py-1 px-3">🗑️ Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Función para eliminar cita
+        function eliminarCita(nombre, index) {
+            if (confirm('¿Estás seguro de que deseas eliminar esta cita?')) {
+                let citas = JSON.parse(localStorage.getItem('eveglam_citas')) || {};
+                if (citas[nombre]) {
+                    citas[nombre].splice(index, 1);
+                    if (citas[nombre].length === 0) {
+                        delete citas[nombre];
+                    }
+                    localStorage.setItem('eveglam_citas', JSON.stringify(citas));
+                    mostrarTodasCitas();
+                    alert('✅ Cita eliminada');
+                }
+            }
+        }
+
+        // Evento del botón Ver todas las citas
+        document.getElementById('verTodasCitas').addEventListener('click', mostrarTodasCitas);
+
+        // Cargar citas al abrir la página
+        window.addEventListener('load', mostrarTodasCitas);
+    </script>
+</body>
+</html>
